@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>LUMINA NUMCRO - 4段階難易度＆やりこみナンプレ</title>
+<title>LUMINA NUMCRO - 4段階難易度＆思考ヒントナンプレ</title>
 <style>
   :root {
     --bg-main: #0f172a;
@@ -50,6 +50,7 @@
   }
 
   .app {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -203,6 +204,80 @@
     animation: shake 0.35s ease;
   }
 
+  /* Hint Logic Explanation Floating Card (盤面の上部に浮かび盤面を隠さない) */
+  .hint-card {
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    right: 12px;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1.5px solid rgba(52, 211, 153, 0.65);
+    border-radius: 12px;
+    padding: 9px 12px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    z-index: 30;
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    backdrop-filter: blur(8px);
+    animation: modalIn 0.2s ease-out;
+  }
+  .hint-card.open { display: flex; }
+  .hint-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hint-tech-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.16);
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+  }
+  .hint-pos-badge {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #fcd34d;
+  }
+  .hint-close-btn {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #e2e8f0;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .hint-card-body {
+    font-size: 0.76rem;
+    line-height: 1.4;
+    color: #e2e8f0;
+  }
+  .hint-legend {
+    display: flex;
+    gap: 10px;
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    vertical-align: middle;
+    margin-right: 3px;
+  }
+
   /* Board Wrapper */
   .board-container {
     position: relative;
@@ -257,6 +332,17 @@
     background: var(--bg-same-num);
     box-shadow: inset 0 0 0 1.5px rgba(147, 197, 253, 0.55);
   }
+
+  /* Hint Logic Highlights */
+  .cell.hint-reason-group {
+    background: rgba(16, 185, 129, 0.22) !important;
+  }
+  .cell.hint-blocker {
+    background: rgba(245, 158, 11, 0.26) !important;
+    box-shadow: inset 0 0 0 2px #f59e0b !important;
+    color: #fef08a !important;
+  }
+
   .cell.selected {
     background: var(--bg-selected) !important;
     color: var(--bg-selected-text) !important;
@@ -527,7 +613,6 @@
   }
   .btn-secondary:hover { background: rgba(51, 65, 85, 0.7); }
 
-  /* Hardcore Toggle Banner */
   .hardcore-box {
     background: linear-gradient(135deg, rgba(239, 68, 68, 0.14), rgba(245, 158, 11, 0.12));
     border: 1px solid rgba(245, 158, 11, 0.4);
@@ -577,7 +662,6 @@
   .diff-card-title { font-weight: 800; font-size: 0.9rem; }
   .diff-card-sub { font-size: 0.68rem; color: var(--text-muted); }
 
-  /* Daily Challenge Box */
   .daily-box {
     background: rgba(15, 23, 42, 0.65);
     border: 1px solid rgba(251, 191, 36, 0.3);
@@ -627,7 +711,6 @@
   }
   .daily-diff-btn:hover { border-color: var(--gold); color: #fcd34d; }
 
-  /* Tabs (4 tabs) */
   .tab-bar-4 {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -659,10 +742,7 @@
     justify-content: space-between;
     margin-bottom: 8px;
   }
-  .cal-month-title {
-    font-size: 0.95rem;
-    font-weight: 800;
-  }
+  .cal-month-title { font-size: 0.95rem; font-weight: 800; }
   .cal-nav-btn {
     background: rgba(15, 23, 42, 0.7);
     border: 1px solid rgba(255,255,255,0.12);
@@ -701,34 +781,16 @@
     cursor: pointer;
     transition: border-color 0.12s, background 0.12s;
   }
-  .cal-cell.empty {
-    background: transparent;
-    border-color: transparent;
-    cursor: default;
-  }
-  .cal-cell.today {
-    border-color: rgba(96, 165, 250, 0.7);
-  }
+  .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+  .cal-cell.today { border-color: rgba(96, 165, 250, 0.7); }
   .cal-cell.selected-day {
     border-color: var(--gold);
     background: rgba(59, 130, 246, 0.22);
     box-shadow: 0 0 8px rgba(251, 191, 36, 0.25);
   }
-  .cal-cell.has-clear {
-    background: rgba(16, 185, 129, 0.15);
-  }
-  .cal-day-num {
-    font-size: 0.72rem;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .cal-marks {
-    font-size: 0.55rem;
-    line-height: 1;
-    color: var(--gold);
-    letter-spacing: -0.5px;
-    white-space: nowrap;
-  }
+  .cal-cell.has-clear { background: rgba(16, 185, 129, 0.15); }
+  .cal-day-num { font-size: 0.72rem; font-weight: 700; line-height: 1; }
+  .cal-marks { font-size: 0.55rem; line-height: 1; color: var(--gold); letter-spacing: -0.5px; white-space: nowrap; }
 
   .cal-detail-box {
     background: rgba(15, 23, 42, 0.7);
@@ -759,12 +821,7 @@
     justify-content: space-between;
     gap: 6px;
   }
-  .cal-diff-info {
-    display: flex;
-    flex-direction: column;
-    font-size: 0.7rem;
-    gap: 2px;
-  }
+  .cal-diff-info { display: flex; flex-direction: column; font-size: 0.7rem; gap: 2px; }
   .cal-play-btn {
     padding: 5px 8px;
     border-radius: 6px;
@@ -837,13 +894,8 @@
     font-size: 1.15rem;
     flex-shrink: 0;
   }
-  .ach-card.unlocked .ach-icon {
-    background: rgba(251, 191, 36, 0.18);
-  }
-  .ach-body {
-    flex: 1;
-    min-width: 0;
-  }
+  .ach-card.unlocked .ach-icon { background: rgba(251, 191, 36, 0.18); }
+  .ach-body { flex: 1; min-width: 0; }
   .ach-name {
     font-size: 0.8rem;
     font-weight: 800;
@@ -859,11 +911,7 @@
     background: rgba(251, 191, 36, 0.16);
     color: #fcd34d;
   }
-  .ach-desc {
-    font-size: 0.7rem;
-    color: var(--text-muted);
-    margin-top: 2px;
-  }
+  .ach-desc { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
 
   /* History List */
   .history-list {
@@ -884,31 +932,10 @@
     background: rgba(15, 23, 42, 0.65);
     border: 1px solid rgba(255,255,255,0.08);
   }
-  .history-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-  }
-  .history-top {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex-wrap: wrap;
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-  .history-sub {
-    font-size: 0.7rem;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .status-pill {
-    font-size: 0.62rem;
-    padding: 1px 6px;
-    border-radius: 999px;
-    font-weight: 700;
-  }
+  .history-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .history-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 0.78rem; font-weight: 700; }
+  .history-sub { font-size: 0.7rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .status-pill { font-size: 0.62rem; padding: 1px 6px; border-radius: 999px; font-weight: 700; }
   .status-pill.cleared { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
   .status-pill.playing { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
   .status-pill.retired { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
@@ -927,11 +954,7 @@
   }
   .replay-btn:active { transform: scale(0.95); }
 
-  .stats-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .stat-card {
     background: rgba(15, 23, 42, 0.65);
     border: 1px solid rgba(255,255,255,0.08);
@@ -948,18 +971,8 @@
     border-bottom: 1px solid rgba(255,255,255,0.08);
   }
   .setting-group:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-  .setting-label {
-    display: block;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    margin-bottom: 8px;
-  }
-  .select-pills {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
+  .setting-label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
+  .select-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .pill-btn {
     padding: 7px 8px;
     border-radius: 8px;
@@ -976,36 +989,13 @@
     border-color: var(--accent);
     color: #93c5fd;
   }
-  .slider-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 8px;
-    font-size: 0.76rem;
-    color: var(--text-muted);
-  }
+  .slider-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 0.76rem; color: var(--text-muted); }
   .slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
-  .toggle-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 0.82rem;
-    padding: 5px 0;
-    cursor: pointer;
-  }
-  .toggle-row small {
-    display: block;
-    font-size: 0.68rem;
-    color: var(--text-muted);
-  }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.82rem; padding: 5px 0; cursor: pointer; }
+  .toggle-row small { display: block; font-size: 0.68rem; color: var(--text-muted); }
 
   /* Clear & Fail Modals */
-  .stars-display {
-    font-size: 2rem;
-    letter-spacing: 6px;
-    margin: 6px 0;
-  }
+  .stars-display { font-size: 2rem; letter-spacing: 6px; margin: 6px 0; }
   .star-on { color: var(--gold); text-shadow: 0 0 12px rgba(251, 191, 36, 0.6); }
   .star-off { color: #334155; }
 
@@ -1020,35 +1010,16 @@
     flex-direction: column;
     gap: 4px;
   }
-  .cond-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+  .cond-row { display: flex; justify-content: space-between; align-items: center; }
   .cond-ok { color: #34d399; font-weight: 700; }
   .cond-ng { color: var(--text-muted); }
 
-  .clear-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin: 10px 0;
-    text-align: center;
-  }
-  .clear-stat-box {
-    background: rgba(15, 23, 42, 0.65);
-    padding: 8px 6px;
-    border-radius: 10px;
-  }
+  .clear-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; text-align: center; }
+  .clear-stat-box { background: rgba(15, 23, 42, 0.65); padding: 8px 6px; border-radius: 10px; }
   .clear-stat-val { font-size: 1rem; font-weight: 800; color: var(--gold); }
   .clear-stat-lbl { font-size: 0.66rem; color: var(--text-muted); margin-top: 2px; }
 
-  #confettiCanvas {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 60;
-  }
+  #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
 
   .toast {
     position: fixed;
@@ -1071,15 +1042,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  @keyframes popIn {
-    0% { transform: scale(0.65); }
-    100% { transform: scale(1); }
-  }
+  @keyframes popIn { 0% { transform: scale(0.65); } 100% { transform: scale(1); } }
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
     20% { transform: translateX(-4px); }
@@ -1087,18 +1052,9 @@
     60% { transform: translateX(-3px); }
     80% { transform: translateX(3px); }
   }
-  @keyframes flashComplete {
-    0% { background: rgba(52, 211, 153, 0.65); }
-    100% { background: var(--bg-cell); }
-  }
-  @keyframes pulseGold {
-    0%, 100% { opacity: 0.45; transform: scale(0.9); }
-    50% { opacity: 1; transform: scale(1.2); }
-  }
-  @keyframes modalIn {
-    from { opacity: 0; transform: scale(0.94) translateY(8px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
+  @keyframes flashComplete { 0% { background: rgba(52, 211, 153, 0.65); } 100% { background: var(--bg-cell); } }
+  @keyframes pulseGold { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.2); } }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.94) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 </style>
 </head>
 <body>
@@ -1107,6 +1063,22 @@
 <div id="toast" class="toast"></div>
 
 <div class="app">
+  <!-- Hint Logic Explanation Card (盤面を隠さず上部に表示) -->
+  <div id="hintCard" class="hint-card" role="status">
+    <div class="hint-card-head">
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <span id="hintTechBadge" class="hint-tech-badge">💡 隠れたシングル</span>
+        <span id="hintPosBadge" class="hint-pos-badge">3行5列目 → 7</span>
+      </div>
+      <button id="hintCloseBtn" class="hint-close-btn" aria-label="閉じる">&times;</button>
+    </div>
+    <div id="hintCardBody" class="hint-card-body"></div>
+    <div class="hint-legend">
+      <span><span class="legend-dot" style="background:rgba(16,185,129,0.55);"></span>注目した範囲</span>
+      <span><span class="legend-dot" style="background:#f59e0b;"></span>根拠となった数字</span>
+    </div>
+  </div>
+
   <!-- Header -->
   <header class="header">
     <div class="brand">
@@ -1159,7 +1131,7 @@
     </div>
   </div>
 
-  <!-- Number Pad (盤面のすぐ下) -->
+  <!-- Number Pad -->
   <div id="numpad" class="numpad"></div>
 
   <!-- Tools -->
@@ -1198,7 +1170,7 @@
   </div>
 </div>
 
-<!-- New Game / Difficulty & Daily Modal -->
+<!-- New Game Modal -->
 <div id="newGameModal" class="modal-backdrop">
   <div class="modal">
     <div class="modal-header">
@@ -1256,7 +1228,7 @@
   </div>
 </div>
 
-<!-- Records / Calendar / Achievements / History / Stats Modal -->
+<!-- Records Modal -->
 <div id="recordsModal" class="modal-backdrop">
   <div class="modal">
     <div class="modal-header">
@@ -1271,7 +1243,6 @@
       <button class="tab-btn" data-rtab="stats">📊 戦績</button>
     </div>
 
-    <!-- Tab 1: Calendar -->
     <div id="rtab-calendar">
       <div class="cal-header">
         <button id="calPrevBtn" class="cal-nav-btn">&lt;</button>
@@ -1285,7 +1256,6 @@
       <div id="calDetailBox" class="cal-detail-box"></div>
     </div>
 
-    <!-- Tab 2: Achievements & Titles -->
     <div id="rtab-achievements" style="display:none;">
       <div class="title-equip-box">
         <div class="title-equip-label">
@@ -1297,7 +1267,6 @@
       <div id="achList" class="ach-list"></div>
     </div>
 
-    <!-- Tab 3: History -->
     <div id="rtab-history" style="display:none;">
       <div id="historyList" class="history-list"></div>
       <div style="display:flex; justify-content:flex-end; margin-top:10px;">
@@ -1305,7 +1274,6 @@
       </div>
     </div>
 
-    <!-- Tab 4: Stats -->
     <div id="rtab-stats" style="display:none;">
       <div id="statsGrid" class="stats-grid"></div>
     </div>
@@ -1355,6 +1323,10 @@
 
     <div class="setting-group">
       <span class="setting-label">最後の1マス ＆ 入力便利機能（※縛り中は無効）</span>
+      <label class="toggle-row">
+        <span>ヒント使用時に思考解説を表示</span>
+        <input id="showHintReasonChk" type="checkbox" checked>
+      </label>
       <label class="toggle-row">
         <span>最後の1マス自動入力（ダブルタップ/クリック）</span>
         <input id="enableLastOneFillChk" type="checkbox" checked>
@@ -1442,7 +1414,7 @@
   </div>
 </div>
 
-<!-- Fail Modal (縛りプレイ3ミス失敗用) -->
+<!-- Fail Modal -->
 <div id="failModal" class="modal-backdrop">
   <div class="modal" style="text-align:center;">
     <div style="font-size:2.4rem; margin-bottom:4px;">💀</div>
@@ -1530,7 +1502,7 @@
   }
 
   /* =========================================================
-   * Web Audio API サウンドエンジン (BGM 6曲 + ドラム + SE)
+   * Web Audio API サウンドエンジン
    * ========================================================= */
   class SoundEngine {
     constructor() {
@@ -1723,9 +1695,7 @@
           this.playTone(this.midiToFreq(chords[bar][0] - 12), 1.6, 'triangle', this.bgmGain, 0.14, 0, 0.04);
         }
       } else if (type === 'ambient') {
-        const pads = [
-          [48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]
-        ];
+        const pads = [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]];
         if (s % 8 === 0) {
           const pad = pads[Math.floor(s / 8) % pads.length];
           pad.forEach(m => this.playTone(this.midiToFreq(m), 4.2, 'triangle', this.bgmGain, 0.12, 0, 0.6));
@@ -1986,10 +1956,7 @@
         }
         if (minCount === 1) break;
       }
-      if (bestR === -1) {
-        solutions++;
-        return;
-      }
+      if (bestR === -1) { solutions++; return; }
 
       const b = ((bestR / 3) | 0) * 3 + ((bestC / 3) | 0);
       for (let n = 1; n <= 9; n++) {
@@ -2045,11 +2012,293 @@
   }
 
   /* =========================================================
+   * ヒント用 論理思考エンジン
+   * ========================================================= */
+  const BOX_NAMES = [
+    '左上ブロック', '上中ブロック', '右上ブロック',
+    '左中ブロック', '中央ブロック', '右中ブロック',
+    '左下ブロック', '下中ブロック', '右下ブロック'
+  ];
+
+  function getBoxCoords(b) {
+    const br = ((b / 3) | 0) * 3;
+    const bc = (b % 3) * 3;
+    const res = [];
+    for (let dr = 0; dr < 3; dr++) {
+      for (let dc = 0; dc < 3; dc++) res.push([br + dr, bc + dc]);
+    }
+    return res;
+  }
+
+  function computeCandidates(grid) {
+    const cands = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (grid[r][c] !== 0) continue;
+        const used = new Set();
+        for (let i = 0; i < 9; i++) {
+          if (grid[r][i]) used.add(grid[r][i]);
+          if (grid[i][c]) used.add(grid[i][c]);
+        }
+        const br = ((r / 3) | 0) * 3, bc = ((c / 3) | 0) * 3;
+        for (let dr = 0; dr < 3; dr++) {
+          for (let dc = 0; dc < 3; dc++) {
+            if (grid[br + dr][bc + dc]) used.add(grid[br + dr][bc + dc]);
+          }
+        }
+        for (let n = 1; n <= 9; n++) {
+          if (!used.has(n)) cands[r][c].add(n);
+        }
+      }
+    }
+    return cands;
+  }
+
+  function findBlockersForOtherEmpties(grid, emptiesToBlock, num) {
+    const blockers = [];
+    const seenKey = new Set();
+    const addBlocker = (r, c) => {
+      const k = `${r},${c}`;
+      if (!seenKey.has(k)) { seenKey.add(k); blockers.push([r, c]); }
+    };
+
+    for (const [er, ec] of emptiesToBlock) {
+      let found = false;
+      for (let i = 0; i < 9 && !found; i++) {
+        if (grid[er][i] === num) { addBlocker(er, i); found = true; }
+      }
+      for (let i = 0; i < 9 && !found; i++) {
+        if (grid[i][ec] === num) { addBlocker(i, ec); found = true; }
+      }
+      if (!found) {
+        const br = ((er / 3) | 0) * 3, bc = ((ec / 3) | 0) * 3;
+        for (let dr = 0; dr < 3 && !found; dr++) {
+          for (let dc = 0; dc < 3 && !found; dc++) {
+            if (grid[br + dr][bc + dc] === num) {
+              addBlocker(br + dr, bc + dc);
+              found = true;
+            }
+          }
+        }
+      }
+    }
+    return blockers;
+  }
+
+  function findLogicalHint(preferredR, preferredC) {
+    // 誤入力があるマスを除外したクリーンな盤面で思考を組み立てる
+    const clean = createEmptyGrid();
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (state.board[r][c] !== 0 && state.board[r][c] === state.solution[r][c]) {
+          clean[r][c] = state.board[r][c];
+        }
+      }
+    }
+
+    const cands = computeCandidates(clean);
+    const hasPref = (preferredR >= 0 && preferredC >= 0 && clean[preferredR][preferredC] === 0);
+
+    const units = [];
+    for (let b = 0; b < 9; b++) units.push({ type: 'box', idx: b, name: BOX_NAMES[b], coords: getBoxCoords(b) });
+    for (let r = 0; r < 9; r++) units.push({ type: 'row', idx: r, name: `${r + 1}行目`, coords: Array.from({ length: 9 }, (_, c) => [r, c]) });
+    for (let c = 0; c < 9; c++) units.push({ type: 'col', idx: c, name: `${c + 1}列目`, coords: Array.from({ length: 9 }, (_, r) => [r, c]) });
+
+    // 1. ラストワン（残り1マス）
+    const lastOnes = [];
+    for (const u of units) {
+      const empties = u.coords.filter(([r, c]) => clean[r][c] === 0);
+      if (empties.length === 1) {
+        const [r, c] = empties[0];
+        const num = state.solution[r][c];
+        lastOnes.push({
+          r, c, num,
+          technique: 'ラストワン（残り1マス）',
+          message: `${u.name}は他の8マスがすでに埋まっているため、残りの「${num}」が確定します。`,
+          groupCells: u.coords,
+          blockerCells: []
+        });
+      }
+    }
+    if (lastOnes.length > 0) {
+      const hit = hasPref && lastOnes.find(h => h.r === preferredR && h.c === preferredC);
+      return hit || lastOnes[0];
+    }
+
+    // 2. 隠れたシングル（ブロック優先 → 行 → 列）
+    const hiddenSingles = [];
+    for (const u of units) {
+      const empties = u.coords.filter(([r, c]) => clean[r][c] === 0);
+      for (let n = 1; n <= 9; n++) {
+        const places = empties.filter(([r, c]) => cands[r][c].has(n));
+        if (places.length === 1) {
+          const [tr, tc] = places[0];
+          const otherEmpties = empties.filter(([r, c]) => r !== tr || c !== tc);
+          const blockers = findBlockersForOtherEmpties(clean, otherEmpties, n);
+          const unitLabel = u.type === 'box' ? '隠れたシングル（ブロック）' : (u.type === 'row' ? '隠れたシングル（行）' : '隠れたシングル（列）');
+          const reasonDetail = blockers.length > 0
+            ? `周囲にある「${n}」（オレンジ枠）の影響で他の空きマスには入れないため、${u.name}の中で「${n}」が入るのはこのマスだけになります。`
+            : `${u.name}の中で「${n}」が入る可能性があるのはこのマスだけのため確定します。`;
+          hiddenSingles.push({
+            r: tr, c: tc, num: n,
+            technique: unitLabel,
+            message: reasonDetail,
+            groupCells: u.coords,
+            blockerCells: blockers
+          });
+        }
+      }
+    }
+    if (hiddenSingles.length > 0) {
+      const hit = hasPref && hiddenSingles.find(h => h.r === preferredR && h.c === preferredC);
+      return hit || hiddenSingles[0];
+    }
+
+    // 3. 裸のシングル（そのマスの候補が1つだけ）
+    const nakedSingles = [];
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (clean[r][c] === 0 && cands[r][c].size === 1) {
+          const num = [...cands[r][c]][0];
+          const blockers = [];
+          const seen = new Set();
+          const pushPeer = (pr, pc) => {
+            if (clean[pr][pc] !== 0) {
+              const k = `${pr},${pc}`;
+              if (!seen.has(k)) { seen.add(k); blockers.push([pr, pc]); }
+            }
+          };
+          for (let i = 0; i < 9; i++) { pushPeer(r, i); pushPeer(i, c); }
+          const b = ((r / 3) | 0) * 3 + ((c / 3) | 0);
+          getBoxCoords(b).forEach(([br, bc]) => pushPeer(br, bc));
+
+          nakedSingles.push({
+            r, c, num,
+            technique: '裸のシングル（消去法）',
+            message: `同じ行・列・${BOX_NAMES[b]}に「${num}」以外の8種類の数字がすでに揃っているため、このマスには「${num}」しか入れません。`,
+            groupCells: [[r, c]],
+            blockerCells: blockers
+          });
+        }
+      }
+    }
+    if (nakedSingles.length > 0) {
+      const hit = hasPref && nakedSingles.find(h => h.r === preferredR && h.c === preferredC);
+      return hit || nakedSingles[0];
+    }
+
+    // 4. 2段階推論（Pointing/Claiming & Naked Pair で候補削減してから再判定）
+    const reduced = cands.map(row => row.map(s => new Set(s)));
+    for (let pass = 0; pass < 2; pass++) {
+      // Pointing: ブロック内で数字nが同じ行or列にしか無い場合、その行/列の他ブロックからnを消す
+      for (let b = 0; b < 9; b++) {
+        const bCoords = getBoxCoords(b);
+        for (let n = 1; n <= 9; n++) {
+          const places = bCoords.filter(([r, c]) => clean[r][c] === 0 && reduced[r][c].has(n));
+          if (places.length >= 2 && places.length <= 3) {
+            const sameRow = places.every(([r]) => r === places[0][0]);
+            const sameCol = places.every(([, c]) => c === places[0][1]);
+            if (sameRow) {
+              const targetR = places[0][0];
+              for (let c = 0; c < 9; c++) {
+                if (((c / 3) | 0) !== (b % 3)) reduced[targetR][c].delete(n);
+              }
+            }
+            if (sameCol) {
+              const targetC = places[0][1];
+              for (let r = 0; r < 9; r++) {
+                if (((r / 3) | 0) !== ((b / 3) | 0)) reduced[r][targetC].delete(n);
+              }
+            }
+          }
+        }
+      }
+
+      // Naked Pair（2国同盟）
+      for (const u of units) {
+        const twoCands = u.coords.filter(([r, c]) => clean[r][c] === 0 && reduced[r][c].size === 2);
+        for (let i = 0; i < twoCands.length; i++) {
+          for (let j = i + 1; j < twoCands.length; j++) {
+            const [r1, c1] = twoCands[i];
+            const [r2, c2] = twoCands[j];
+            const arr1 = [...reduced[r1][c1]].sort();
+            const arr2 = [...reduced[r2][c2]].sort();
+            if (arr1[0] === arr2[0] && arr1[1] === arr2[1]) {
+              for (const [ur, uc] of u.coords) {
+                if ((ur !== r1 || uc !== c1) && (ur !== r2 || uc !== c2)) {
+                  reduced[ur][uc].delete(arr1[0]);
+                  reduced[ur][uc].delete(arr1[1]);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 候補削減後のシングルチェック
+    for (const u of units) {
+      const empties = u.coords.filter(([r, c]) => clean[r][c] === 0);
+      for (let n = 1; n <= 9; n++) {
+        const places = empties.filter(([r, c]) => reduced[r][c].has(n));
+        if (places.length === 1) {
+          const [tr, tc] = places[0];
+          return {
+            r: tr, c: tc, num: n,
+            technique: '高度な消去法（予約・同盟）',
+            message: `ブロックと行・列の絞り込み（予約や2国同盟）によって候補が削られた結果、${u.name}で「${n}」が入るのはこのマスだけになります。`,
+            groupCells: u.coords,
+            blockerCells: []
+          };
+        }
+      }
+    }
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (clean[r][c] === 0 && reduced[r][c].size === 1) {
+          const num = [...reduced[r][c]][0];
+          return {
+            r, c, num,
+            technique: '高度な消去法（予約・同盟）',
+            message: `他のマスの「予約（Pointing）」や「2国同盟」により他の候補が消去されたため、このマスは「${num}」に確定します。`,
+            groupCells: [[r, c]],
+            blockerCells: []
+          };
+        }
+      }
+    }
+
+    // 5. 最終フォールバック（達人級 X-Wing・仮置きが必要な難所）
+    let fr = preferredR, fc = preferredC;
+    if (!hasPref) {
+      // 候補が一番少ない空きマスを選ぶ
+      let minSize = 10;
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (clean[r][c] === 0 && reduced[r][c].size < minSize) {
+            minSize = reduced[r][c].size;
+            fr = r; fc = c;
+          }
+        }
+      }
+    }
+    const ans = state.solution[fr][fc];
+    const candList = [...reduced[fr][fc]].sort((a, b) => a - b).join(', ');
+    return {
+      r: fr, c: fc, num: ans,
+      technique: '連鎖推論（上級テクニック）',
+      message: `このマスに残った候補 [${candList}] から、盤面全体の連鎖関係（X-Wingや仮置きによる背理法）を辿ると、最終的に矛盾しない数字は「${ans}」に確定します。`,
+      groupCells: [[fr, fc]],
+      blockerCells: []
+    };
+  }
+
+  /* =========================================================
    * ゲーム状態・設定・実績・カレンダー管理
    * ========================================================= */
   const state = {
     historyId: null,
-    mode: 'normal', // 'normal' | 'daily' | 'replay'
+    mode: 'normal',
     dateKey: null,
     hardcore: false,
     difficulty: 'normal',
@@ -2068,10 +2317,12 @@
     isAutoPaused: false,
     isCleared: false,
     isFailed: false,
-    undoStack: []
+    undoStack: [],
+    hintVisual: null // { groupSet: Set<string>, blockerSet: Set<string> }
   };
 
   const prefs = {
+    showHintReason: true,
     enableLastOneFill: true,
     showLastOne: true,
     fastInputMode: false,
@@ -2090,18 +2341,17 @@
   };
 
   let playHistory = [];
-  let dailyRecords = {}; // { 'YYYY-MM-DD': { easy: { cleared, bestTime, bestStars, crown }, ... } }
+  let dailyRecords = {};
   let achState = {
-    unlocked: [],       // ['first_easy', ...]
+    unlocked: [],
     equippedTitle: '駆け出し',
     totalThreeStars: 0,
     totalCrowns: 0
   };
 
-  // カレンダーUI状態
   const nowDate = new Date();
   let calViewYear = nowDate.getFullYear();
-  let calViewMonth = nowDate.getMonth(); // 0..11
+  let calViewMonth = nowDate.getMonth();
   let calSelectedDate = getTodayDateStr();
 
   let timerInterval = null;
@@ -2126,6 +2376,7 @@
   const muteIcon = document.getElementById('muteIcon');
   const toastEl = document.getElementById('toast');
   const tipText = document.getElementById('tipText');
+  const hintCardEl = document.getElementById('hintCard');
 
   const cellEls = Array.from({ length: 9 }, () => Array(9));
 
@@ -2134,6 +2385,13 @@
     if (state.initial[r][c] !== 0) return true;
     const val = state.board[r][c];
     return val !== 0 && val === state.solution[r][c];
+  }
+
+  function clearHintVisual() {
+    if (state.hintVisual) {
+      state.hintVisual = null;
+      hintCardEl.classList.remove('open');
+    }
   }
 
   /* =========================================================
@@ -2156,6 +2414,8 @@
           if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
           ensureAudioStarted();
           if (state.isPaused || state.isCleared || state.isFailed) return;
+
+          clearHintVisual();
 
           const now = performance.now();
           const isDouble = (lastTap.r === r && lastTap.c === c && (now - lastTap.time) < 340);
@@ -2244,13 +2504,7 @@
     const cMiss = checkCells(colCoords);
     if (cMiss !== null) return cMiss;
 
-    const br = ((r / 3) | 0) * 3;
-    const bc = ((c / 3) | 0) * 3;
-    const boxCoords = [];
-    for (let dr = 0; dr < 3; dr++) {
-      for (let dc = 0; dc < 3; dc++) boxCoords.push([br + dr, bc + dc]);
-    }
-    return checkCells(boxCoords);
+    return checkCells(getBoxCoords(((r / 3) | 0) * 3 + ((c / 3) | 0)));
   }
 
   function tryAutoFillLastCell(r, c) {
@@ -2281,6 +2535,7 @@
 
   function handleNumberButton(n) {
     if (state.isPaused || state.isCleared || state.isFailed) return;
+    clearHintVisual();
 
     if (!state.hardcore && prefs.fastInputMode) {
       if (state.fastLockedNum === n) {
@@ -2382,7 +2637,6 @@
 
       audio.playSE('error');
 
-      // 縛りプレイ：ミス3回で失敗
       if (state.hardcore && state.mistakes >= 3) {
         renderBoard();
         renderNumpad();
@@ -2446,12 +2700,7 @@
     const colCoords = Array.from({ length: 9 }, (_, i) => [i, c]);
     if (isComplete(colCoords)) groups.push(colCoords);
 
-    const br = ((r / 3) | 0) * 3;
-    const bc = ((c / 3) | 0) * 3;
-    const boxCoords = [];
-    for (let dr = 0; dr < 3; dr++) {
-      for (let dc = 0; dc < 3; dc++) boxCoords.push([br + dr, bc + dc]);
-    }
+    const boxCoords = getBoxCoords(((r / 3) | 0) * 3 + ((c / 3) | 0));
     if (isComplete(boxCoords)) groups.push(boxCoords);
 
     return groups;
@@ -2472,6 +2721,7 @@
 
   function handleErase() {
     if (state.isPaused || state.isCleared || state.isFailed) return;
+    clearHintVisual();
     const { r, c } = state.selected;
     if (r < 0 || c < 0) return;
     if (isLockedCell(r, c)) {
@@ -2492,6 +2742,7 @@
 
   function handleUndo() {
     if (state.isPaused || state.isCleared || state.isFailed || state.undoStack.length === 0) return;
+    clearHintVisual();
     const prev = state.undoStack.pop();
     for (let r = 0; r < 9; r++) {
       for (let c = 0; c < 9; c++) {
@@ -2511,6 +2762,7 @@
 
   function handleAutoNotes() {
     if (state.hardcore || state.isPaused || state.isCleared || state.isFailed) return;
+    clearHintVisual();
     pushUndo();
     let changed = false;
 
@@ -2550,32 +2802,53 @@
   function handleHint() {
     if (state.hardcore || state.isPaused || state.isCleared || state.isFailed) return;
 
-    let target = null;
-    const { r, c } = state.selected;
-    if (r >= 0 && c >= 0 && !isLockedCell(r, c)) {
-      target = { r, c };
-    } else {
-      const empties = [];
-      for (let rr = 0; rr < 9; rr++) {
-        for (let cc = 0; cc < 9; cc++) {
-          if (!isLockedCell(rr, cc)) empties.push({ r: rr, c: cc });
-        }
+    // まだ埋まっていないマスがあるかチェック
+    let hasEmpty = false;
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (!isLockedCell(r, c)) { hasEmpty = true; break; }
       }
-      if (empties.length === 0) return;
-      target = empties[Math.floor(Math.random() * empties.length)];
+      if (hasEmpty) break;
     }
+    if (!hasEmpty) return;
 
-    const ans = state.solution[target.r][target.c];
-    state.board[target.r][target.c] = ans;
-    state.notes[target.r][target.c] = [];
-    if (prefs.autoClearNotes) clearRelatedNotes(target.r, target.c, ans);
+    const { r: sr, c: sc } = state.selected;
+    const hint = findLogicalHint(sr, sc);
+    const { r, c, num, technique, message, groupCells, blockerCells } = hint;
+
+    const wasWrongInput = (state.board[r][c] !== 0 && state.board[r][c] !== num);
+    state.board[r][c] = num;
+    state.notes[r][c] = [];
+    if (prefs.autoClearNotes) clearRelatedNotes(r, c, num);
 
     state.hintsUsed++;
     hintCountDisplay.textContent = state.hintsUsed;
-    state.selected = { r: target.r, c: target.c };
-    state.highlightNum = prefs.highlightAssist ? ans : 0;
+    state.selected = { r, c };
+    state.highlightNum = prefs.highlightAssist ? num : 0;
 
-    const cell = cellEls[target.r][target.c];
+    // クリア直前でなければ思考解説カードと根拠ハイライトを表示
+    let remaining = 0;
+    for (let rr = 0; rr < 9; rr++) {
+      for (let cc = 0; cc < 9; cc++) {
+        if (state.board[rr][cc] !== state.solution[rr][cc]) remaining++;
+      }
+    }
+
+    if (remaining > 0 && prefs.showHintReason) {
+      state.hintVisual = {
+        groupSet: new Set(groupCells.map(([gr, gc]) => `${gr},${gc}`)),
+        blockerSet: new Set(blockerCells.map(([br, bc]) => `${br},${bc}`))
+      };
+      document.getElementById('hintTechBadge').textContent = `💡 ${technique}`;
+      document.getElementById('hintPosBadge').textContent = `${r + 1}行${c + 1}列目 → ${num}`;
+      document.getElementById('hintCardBody').textContent =
+        (wasWrongInput ? '（※誤入力を修正）' : '') + message;
+      hintCardEl.classList.add('open');
+    } else {
+      clearHintVisual();
+    }
+
+    const cell = cellEls[r][c];
     cell.classList.remove('pop');
     void cell.offsetWidth;
     cell.classList.add('pop');
@@ -2659,7 +2932,6 @@
     if (achState.totalCrowns >= 1) unlock('first_crown');
     if (stats.expert.crowns >= 1)  unlock('crown_expert');
 
-    // デイリー関連
     const dailyKeys = Object.keys(dailyRecords);
     if (dailyKeys.length >= 1) unlock('daily_first');
     const hasDailyAllDiff = dailyKeys.some(dk => {
@@ -2687,6 +2959,7 @@
       }
     }
 
+    clearHintVisual();
     state.isCleared = true;
     stopTimer();
     audio.playSE('clear');
@@ -2716,7 +2989,6 @@
     }
     saveStats();
 
-    // 日付共通盤面記録の更新
     if (state.mode === 'daily' && state.dateKey) {
       if (!dailyRecords[state.dateKey]) dailyRecords[state.dateKey] = {};
       const prev = dailyRecords[state.dateKey][d] || { cleared: false, bestTime: null, bestStars: 0, crown: false };
@@ -2733,7 +3005,6 @@
     checkAndUnlockAchievements();
     localStorage.removeItem(STORAGE_SAVE);
 
-    // クリアモーダル描画
     const modeLbl = state.mode === 'daily' ? `📅 ${state.dateKey} ` : '';
     document.getElementById('clearSubtitle').textContent = `${modeLbl}${DIFF_CONFIG[d].label} をクリアしました！`;
     document.getElementById('clearTrophy').textContent = gotCrown ? '👑' : '🏆';
@@ -2844,6 +3115,7 @@
       updateCurrentHistoryRecord('retired');
     }
 
+    clearHintVisual();
     state.difficulty = difficulty;
     state.mode = mode;
     state.dateKey = dateKey;
@@ -2956,7 +3228,7 @@
     } else if (prefs.fastInputMode) {
       tipText.textContent = '連続入力ON：数字を選んでマスをタップで連続入力';
     } else if (prefs.enableLastOneFill) {
-      tipText.textContent = '最後の1マスはダブルタップで入力・保護マス選択時は数字で強調';
+      tipText.textContent = '最後の1マスはダブルタップで入力・ヒントで思考を解説';
     } else {
       tipText.textContent = '未選択・保護マス選択時に数字ボタンで盤面を強調表示';
     }
@@ -2974,21 +3246,30 @@
         const el = cellEls[r][c];
         const val = state.board[r][c];
         const isFixed = state.initial[r][c] !== 0;
+        const key = `${r},${c}`;
 
-        el.classList.remove('selected', 'highlight', 'same-num', 'fixed', 'user-input', 'error', 'last-one');
+        el.classList.remove(
+          'selected', 'highlight', 'same-num', 'fixed', 'user-input',
+          'error', 'last-one', 'hint-reason-group', 'hint-blocker'
+        );
 
         if (r === sr && c === sc) {
           el.classList.add('selected');
-        } else if (allowAssist) {
-          if (sr >= 0) {
-            const br = (r / 3) | 0;
-            const bc = (c / 3) | 0;
-            if (r === sr || c === sc || (br === sbr && bc === sbc)) {
-              el.classList.add('highlight');
+        } else {
+          if (state.hintVisual) {
+            if (state.hintVisual.groupSet.has(key)) el.classList.add('hint-reason-group');
+            if (state.hintVisual.blockerSet.has(key)) el.classList.add('hint-blocker');
+          } else if (allowAssist) {
+            if (sr >= 0) {
+              const br = (r / 3) | 0;
+              const bc = (c / 3) | 0;
+              if (r === sr || c === sc || (br === sbr && bc === sbc)) {
+                el.classList.add('highlight');
+              }
             }
-          }
-          if (hiNum !== 0 && val === hiNum) {
-            el.classList.add('same-num');
+            if (hiNum !== 0 && val === hiNum) {
+              el.classList.add('same-num');
+            }
           }
         }
 
@@ -3045,7 +3326,7 @@
   }
 
   /* =========================================================
-   * 記録モーダル各タブ描画（カレンダー・実績・履歴・戦績）
+   * 記録モーダル各タブ描画
    * ========================================================= */
   function renderCalendarTab() {
     document.getElementById('calMonthTitle').textContent = `${calViewYear}年 ${calViewMonth + 1}月`;
@@ -3101,7 +3382,6 @@
       gridEl.appendChild(cell);
     }
 
-    // 選択日の詳細パネル
     const detailBox = document.getElementById('calDetailBox');
     const dayRec = dailyRecords[calSelectedDate] || {};
     const hcChecked = document.getElementById('calHardcoreChk')?.checked || false;
@@ -3156,7 +3436,6 @@
   function renderAchievementsTab() {
     document.getElementById('achProgressTxt').textContent = `解除: ${achState.unlocked.length} / ${ACHIEVEMENTS.length}`;
 
-    // 称号セレクトボックス更新
     const select = document.getElementById('titleSelect');
     select.innerHTML = '';
     const ownedTitles = ['駆け出し'];
@@ -3171,7 +3450,6 @@
       select.appendChild(opt);
     });
 
-    // 実績一覧
     const listEl = document.getElementById('achList');
     listEl.innerHTML = '';
     ACHIEVEMENTS.forEach(a => {
@@ -3418,6 +3696,7 @@
     document.getElementById('bgmVolVal').textContent = `${bgmVolEl.value}%`;
     document.getElementById('seVolVal').textContent = `${seVolEl.value}%`;
 
+    document.getElementById('showHintReasonChk').checked = prefs.showHintReason;
     document.getElementById('enableLastOneFillChk').checked = prefs.enableLastOneFill;
     document.getElementById('showLastOneChk').checked = prefs.showLastOne;
     document.getElementById('fastInputModeChk').checked = prefs.fastInputMode;
@@ -3497,6 +3776,10 @@
     document.getElementById('hintBtn').addEventListener('click', () => { ensureAudioStarted(); handleHint(); });
     document.getElementById('pauseBtn').addEventListener('click', () => { ensureAudioStarted(); togglePause(); });
     document.getElementById('resumeBtn').addEventListener('click', () => { ensureAudioStarted(); togglePause(); });
+    document.getElementById('hintCloseBtn').addEventListener('click', () => {
+      clearHintVisual();
+      renderBoard();
+    });
 
     diffBadge.addEventListener('click', () => { ensureAudioStarted(); openModal('newGameModal'); });
     document.getElementById('newGameBtn').addEventListener('click', () => { ensureAudioStarted(); openModal('newGameModal'); });
@@ -3545,7 +3828,6 @@
       showToast(audio.prefs.muted ? 'サウンドをミュートしました' : 'ミュートを解除しました');
     });
 
-    // 日付共通盤面
     document.getElementById('todayBtn').addEventListener('click', () => {
       document.getElementById('dailyDateInput').value = getTodayDateStr();
     });
@@ -3561,7 +3843,6 @@
       });
     });
 
-    // 通常ランダム難易度選択
     document.querySelectorAll('.diff-card').forEach(btn => {
       btn.addEventListener('click', () => {
         ensureAudioStarted();
@@ -3573,7 +3854,6 @@
       });
     });
 
-    // 記録モーダル4タブ切替
     document.querySelectorAll('.tab-btn[data-rtab]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn[data-rtab]').forEach(b => b.classList.remove('active'));
@@ -3585,7 +3865,6 @@
       });
     });
 
-    // カレンダー月移動
     document.getElementById('calPrevBtn').addEventListener('click', () => {
       calViewMonth--;
       if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
@@ -3597,7 +3876,6 @@
       renderCalendarTab();
     });
 
-    // 称号装備変更
     document.getElementById('titleSelect').addEventListener('change', (e) => {
       achState.equippedTitle = e.target.value;
       saveAch();
@@ -3622,7 +3900,6 @@
       });
     });
 
-    // BGM / SE 選択
     document.querySelectorAll('#bgmSelectGroup .pill-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         ensureAudioStarted();
@@ -3663,6 +3940,7 @@
         if (afterFn) afterFn();
       });
     };
+    bindPrefToggle('showHintReasonChk', 'showHintReason', () => { if (!prefs.showHintReason) { clearHintVisual(); renderBoard(); } });
     bindPrefToggle('enableLastOneFillChk', 'enableLastOneFill', () => { applyAssistUIVisibility(); renderBoard(); });
     bindPrefToggle('showLastOneChk', 'showLastOne', () => renderBoard());
     bindPrefToggle('fastInputModeChk', 'fastInputMode', () => { applyAssistUIVisibility(); renderNumpad(); });
@@ -3672,14 +3950,12 @@
     bindPrefToggle('highlightAssistChk', 'highlightAssist', () => { renderBoard(); renderNumpad(); });
     bindPrefToggle('vibrateChk', 'vibrateOnMistake');
 
-    // ページ離脱・復帰時のカウント＆BGM自動制御
     document.addEventListener('visibilitychange', () => setAutoPaused(document.hidden));
     window.addEventListener('blur', () => setAutoPaused(true));
     window.addEventListener('focus', () => { if (!document.hidden) setAutoPaused(false); });
     window.addEventListener('pagehide', () => setAutoPaused(true));
     window.addEventListener('pageshow', () => { if (!document.hidden) setAutoPaused(false); });
 
-    // PC キーボード操作
     window.addEventListener('keydown', (e) => {
       if (document.querySelector('.modal-backdrop.open')) return;
       if (state.isPaused || state.isCleared || state.isFailed) return;
@@ -3702,6 +3978,7 @@
         handleHint();
       } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
         e.preventDefault();
+        clearHintVisual();
         let { r, c } = state.selected;
         if (r < 0) { r = 4; c = 4; }
         else {
